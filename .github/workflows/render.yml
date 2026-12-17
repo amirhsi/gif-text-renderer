@@ -2,11 +2,11 @@ name: render
 on:
   workflow_dispatch:
     inputs:
-      job:   { description: "job id", required: true }
-      src:   { description: "source media url", required: true }
-      text:  { description: "caption text", required: true }
-      pos:   { description: "top | mid | bot", required: true }
-      cb:    { description: "callback base url (empty = debug, artifact only)", required: false, default: "" }
+      job:   { description: "job id (params are fetched from the bot, nothing private is passed here)", required: true }
+      cb:    { description: "bot base url; empty = debug mode using src/text/pos below", required: false, default: "" }
+      src:   { description: "debug only", required: false, default: "" }
+      text:  { description: "debug only", required: false, default: "" }
+      pos:   { description: "debug only", required: false, default: "bot" }
 concurrency:
   group: render-${{ inputs.job }}
 jobs:
