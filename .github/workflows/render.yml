@@ -1,0 +1,34 @@
+name: render
+on:
+  workflow_dispatch:
+    inputs:
+      job:   { description: "job id", required: true }
+      src:   { description: "source media url", required: true }
+      text:  { description: "caption text", required: true }
+      pos:   { description: "top | mid | bot", required: true }
+      cb:    { description: "callback base url (empty = debug, artifact only)", required: false, default: "" }
+concurrency:
+  group: render-${{ inputs.job }}
+jobs:
+  render:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - name: deps
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq --no-install-recommends ffmpeg fonts-vazirmatn fonts-dejavu-core python3-pil libraqm0 libfribidi0 fontconfig
+      - name: render
+        env:
+          JOB: ${{ inputs.job }}
+          SRC: ${{ inputs.src }}
+          TEXT: ${{ inputs.text }}
+          POS: ${{ inputs.pos }}
+          CB: ${{ inputs.cb }}
+          TOKEN: ${{ secrets.RENDER_TOKEN }}
+        run: bash render.sh
+      - name: keep result for debugging
+        if: ${{ inputs.cb == '' }}
+        uses: actions/upload-artifact@v4
+        with: { name: out, path: out.mp4, retention-days: 1 }
